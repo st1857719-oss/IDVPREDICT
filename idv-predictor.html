@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>第五人格 · 监管者预测仪（纯个人数据版）</title>
+<style>
+  :root{
+    --bg:#0b0d11;
+    --panel:#191d27;
+    --panel2:#151922;
+    --border:#33302a;
+    --border2:#2a2a33;
+    --gold:#c9a227;
+    --gold-l:#e6c86e;
+    --gold-d:#7a5f16;
+    --parchment:#e8dfc8;
+    --muted:#8b8578;
+    --red:#a83232;
+    --red-l:#e0a8a8;
+    --red-d:#6e1f1f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:#0b0d11;
+    color:var(--parchment);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    min-height:100vh;
+    font-size:14px;
+    line-height:1.6;
+    background-image:
+      radial-gradient(ellipse at 15% -5%, rgba(201,162,39,.09), transparent 55%),
+      radial-gradient(ellipse at 88% 105%, rgba(140,30,30,.13), transparent 55%),
+      linear-gradient(180deg,#0b0d11 0%,#12151c 45%,#0b0d11 100%);
+    background-attachment:fixed;
+  }
+  .app{max-width:960px;margin:0 auto;padding:22px 16px 70px;}
+
+  .app-header{
+    display:flex;align-items:center;gap:16px;
+    padding:6px 4px 20px;
+    border-bottom:1px solid rgba(201,162,39,.18);
+    margin-bottom:18px;
+  }
+  .crest{
+    width:52px;height:52px;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+    font-size:24px;color:var(--gold);
+    border:1px solid rgba(201,162,39,.45);
+    border-radius:50%;
+    background:radial-gradient(circle at 50% 30%, rgba(201,162,39,.20), rgba(0,0,0,0) 70%);
+    box-shadow:0 0 22px rgba(201,162,39,.14), 0 0 0 1px rgba(0,0,0,.6) inset;
+  }
+  .app-header h1{
+    font-family:Georgia,"Songti SC","STSong",serif;
+    font-size:22px;margin:0;letter-spacing:4px;color:var(--gold-l);
+    font-weight:600;
+    text-shadow:0 0 18px rgba(201,162,39,.28);
+  }
+  .app-header .sub{
+    margin:2px 0 0;font-size:10.5px;letter-spacing:3.5px;color:#6d6858;
+    text-transform:uppercase;font-family:Georgia,serif;
+  }
+
+  .tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;}
+  .tab{
+    flex:1 1 120px;
+    padding:11px 10px;
+    background:linear-gradient(180deg,#171b24,#10131a);
+    border:1px solid var(--border2);
+    color:#8f8875;
+    font-size:13.5px;letter-spacing:1.5px;
+    cursor:pointer;border-radius:2px;
+    font-family:inherit;
+    transition:.18s;
+    position:relative;
+  }
+  .tab:hover{color:var(--gold-l);border-color:rgba(201,162,39,.45);}
+  .tab.active{
+    color:var(--gold-l);
+    border-color:rgba(201,162,39,.7);
+    background:linear-gradient(180deg,#2b2411,#191509);
+    box-shadow:0 0 16px rgba(201,162,39,.12), 0 0 0 1px rgba(201,162,39,.10) inset;
+  }
+  .tab.active::after{
+    content:'';position:absolute;left:18%;right:18%;bottom:-1px;height:1px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  }
+
+  .panel{display:none;animation:fade .25s ease;}
+  .panel.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+  .card{
+    position:relative;
+    background:linear-gradient(180deg, rgba(29,33,43,.96), rgba(19,22,29,.96));
+    border:1px solid var(--border);
+    border-radius:3px;
+    padding:18px 20px 20px;
+    margin-bottom:16px;
+    box-shadow:0 6px 26px rgba(0,0,0,.45);
+  }
+  .card::before{
+    content:'';position:absolute;top:0;left:22px;right:22px;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(201,162,39,.45),transparent);
+  }
+  .card-title{
+    font-family:Georgia,"Songti SC","STSong",serif;
+    font-size:14px;letter-spacing:2.5px;color:var(--gold);
+    margin:0 0 16px;font-weight:600;
+    display:flex;align-items:center;gap:9px;
+  }
+  .card-title .num{color:var(--gold-d);font-size:12px;letter-spacing:0;}
+
+  .field{margin-bottom:16px;}
+  .field:last-child{margin-bottom:0;}
+  .field > label{
+    display:block;font-size:12.5px;letter-spacing:1.5px;color:#9d9682;
+    margin-bottom:9px;
+  }
+  .hint{color:var(--gold-d);font-size:11.5px;letter-spacing:0;margin-left:4px;}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px;}
+  .chip{
+    padding:7px 14px;border:1px solid var(--border2);border-radius:2px;
+    background:#151922;color:#a29b88;cursor:pointer;font-size:13px;
+    transition:.16s;user-select:none;font-family:inherit;
+  }
+  .chip:hover{border-color:rgba(201,162,39,.55);color:var(--gold-l);}
+  .chip.active{
+    background:linear-gradient(180deg,#3a2f14,#241d0c);
+    border-color:var(--gold);color:var(--gold-l);
+    box-shadow:0 0 12px rgba(201,162,39,.16), 0 0 0 1px rgba(201,162,39,.15) inset;
+  }
+
+  .picker-selected{
+    display:flex;flex-wrap:wrap;gap:7px;min-height:32px;
+    margin-bottom:9px;
+  }
+  .picker-selected .placeholder{color:#5f5a4e;font-size:12.5px;padding:5px 0;letter-spacing:1px;}
+  .sel-chip{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:5px 10px;background:linear-gradient(180deg,#2e1616,#1f0f0f);
+    border:1px solid var(--red-d);color:var(--red-l);
+    font-size:12.5px;border-radius:2px;
+  }
+  .sel-chip .x{cursor:pointer;opacity:.65;font-size:14px;line-height:1;}
+  .sel-chip .x:hover{opacity:1;color:#fff;}
+
+  .picker-search{
+    width:100%;padding:10px 13px;
+    background:#0d1016;border:1px solid var(--border2);
+    color:var(--parchment);border-radius:2px;outline:none;
+    font-size:13.5px;font-family:inherit;transition:.16s;
+  }
+  .picker-search::placeholder{color:#565246;}
+  .picker-search:focus{border-color:rgba(201,162,39,.7);box-shadow:0 0 0 1px rgba(201,162,39,.18);}
+
+  .picker-options{
+    display:flex;flex-wrap:wrap;gap:6px;
+    max-height:186px;overflow-y:auto;
+    padding:11px 2px 3px;
+    scrollbar-width:thin;scrollbar-color:#3a3327 transparent;
+  }
+  .picker-options::-webkit-scrollbar{width:7px;}
+  .picker-options::-webkit-scrollbar-thumb{background:#3a3327;border-radius:4px;}
+  .picker-options .opt{
+    padding:6px 12px;border:1px solid #2b2b33;background:#131720;
+    color:#a09a87;font-size:12.5px;cursor:pointer;border-radius:2px;
+    transition:.14s;user-select:none;
+  }
+  .picker-options .opt:hover{border-color:rgba(201,162,39,.5);color:var(--gold-l);}
+  .picker-options .opt.sel{
+    background:#3a2f14;border-color:var(--gold);color:var(--gold-l);
+  }
+  .picker-options .empty-tip{color:#565246;font-size:12.5px;padding:8px 4px;letter-spacing:1px;}
+
+  .result{
+    display:flex;gap:14px;align-items:flex-start;
+    padding:14px 15px;
+    border:1px solid var(--border2);
+    border-left:2px solid #3a3327;
+    background:linear-gradient(90deg, rgba(24,28,38,.9), rgba(16,19,26,.9));
+    margin-bottom:10px;border-radius:2px;
+    transition:.2s;
+  }
+  .result:hover{border-color:rgba(201,162,39,.4);border-left-color:var(--gold);}
+  .result.top1{
+    border-left-color:var(--gold);
+    background:linear-gradient(90deg, rgba(56,44,16,.55), rgba(20,23,31,.9));
+    box-shadow:0 0 22px rgba(201,162,39,.10);
+  }
+  .result .rk{
+    font-family:Georgia,serif;font-size:21px;color:var(--gold-d);
+    width:28px;text-align:center;flex:0 0 auto;line-height:1.35;
+  }
+  .result.top1 .rk{color:var(--gold);text-shadow:0 0 14px rgba(201,162,39,.55);}
+  .result .body{flex:1;min-width:0;}
+  .result .line1{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .result .name{font-size:15.5px;color:var(--parchment);letter-spacing:1.5px;font-weight:600;}
+  .result.top1 .name{color:var(--gold-l);}
+  .result .pct{
+    font-family:Georgia,serif;font-size:16px;color:var(--gold);
+    letter-spacing:.5px;flex:0 0 auto;
+  }
+  .bar{
+    height:7px;background:#0c0f14;border:1px solid #262a33;
+    border-radius:1px;overflow:hidden;margin:8px 0 7px;
+  }
+  .bar > i{
+    display:block;height:100%;width:0;
+    background:linear-gradient(90deg,#6b5410,#c9a227,#e6c86e);
+    box-shadow:0 0 10px rgba(201,162,39,.5);
+    transition:width .55s cubic-bezier(.22,.9,.3,1);
+  }
+  .result .meta{
+    display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    font-size:11.5px;color:#7d776a;letter-spacing:.3px;
+  }
+  .result .meta .sample{color:#9d9682;flex:0 0 auto;}
+  .result .reason{color:#8d8676;font-size:12px;}
+  .empty-box{
+    text-align:center;padding:32px 16px;color:#5f5a4e;
+    letter-spacing:2px;font-size:13px;
+    border:1px dashed #2a2a33;border-radius:2px;
+  }
+  .warn-box{
+    padding:11px 14px;border:1px solid var(--red-d);
+    background:rgba(80,20,20,.28);color:var(--red-l);
+    font-size:12.5px;border-radius:2px;margin-bottom:12px;letter-spacing:.5px;
+  }
+  .info-box{
+    padding:11px 14px;border:1px solid rgba(201,162,39,.35);
+    background:rgba(60,48,15,.28);color:#cfc39b;
+    font-size:12.5px;border-radius:2px;margin-bottom:12px;letter-spacing:.5px;
+  }
+
+  .btn{
+    padding:11px 22px;font-family:inherit;font-size:13.5px;letter-spacing:1.5px;
+    background:linear-gradient(180deg,#1c2130,#12161e);
+    border:1px solid var(--border2);color:#b0a894;
+    cursor:pointer;border-radius:2px;transition:.16s;
+  }
+  .btn:hover{border-color:rgba(201,162,39,.6);color:var(--gold-l);}
+  .btn.primary{
+    background:linear-gradient(180deg,#4a3b13,#2a2109);
+    border-color:var(--gold);color:var(--gold-l);
+    box-shadow:0 0 18px rgba(201,162,39,.16);
+    width:100%;padding:14px;font-size:14.5px;letter-spacing:3px;
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#5d4a17,#332810);box-shadow:0 0 26px rgba(201,162,39,.28);}
+  .btn.danger{border-color:var(--red-d);color:#c98a8a;}
+  .btn.danger:hover{border-color:var(--red);color:#fff;background:rgba(120,30,30,.35);}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;}
+
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
+  .stat{
+    padding:14px 15px;border:1px solid var(--border2);border-radius:2px;
+    background:linear-gradient(180deg, rgba(24,28,38,.85), rgba(15,18,25,.85));
+  }
+  .stat .label{font-size:11px;letter-spacing:2px;color:#6d6858;margin-bottom:8px;text-transform:uppercase;}
+  .stat .value{font-family:Georgia,serif;font-size:23px;color:var(--gold-l);line-height:1.25;}
+  .stat .sub{font-size:11.5px;color:#7d776a;margin-top:6px;letter-spacing:.4px;}
+  .stat .sub div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  .filter-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .filter-row select{
+    flex:1 1 150px;padding:10px 12px;background:#0d1016;
+    border:1px solid var(--border2);color:var(--parchment);
+    border-radius:2px;font-family:inherit;font-size:13px;outline:none;cursor:pointer;
+  }
+  .filter-row select:focus{border-color:rgba(201,162,39,.7);}
+
+  .rec{
+    display:flex;gap:12px;align-items:center;
+    padding:13px 15px;border:1px solid var(--border2);
+    border-left:2px solid #3a3327;border-radius:2px;
+    background:rgba(20,24,32,.85);margin-bottom:9px;
+    transition:.16s;
+  }
+  .rec:hover{border-left-color:var(--gold);border-color:rgba(201,162,39,.35);}
+  .rec .main{flex:1;min-width:0;}
+  .rec .r1{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:3px;}
+  .rec .hunter-name{font-size:14.5px;color:var(--gold-l);letter-spacing:1px;font-weight:600;}
+  .rec .tagline{font-size:11.5px;color:#7d776a;letter-spacing:.5px;}
+  .rec .r2{font-size:12px;color:#8d8676;line-height:1.6;word-break:break-word;}
+  .rec .r2 .ban-label{color:var(--red);opacity:.85;}
+  .rec .r2 .note{color:#a09a87;font-style:italic;}
+  .rec .del{
+    flex:0 0 auto;background:none;border:1px solid #3a2a2a;color:#a86a6a;
+    padding:6px 11px;border-radius:2px;cursor:pointer;font-size:12px;
+    font-family:inherit;transition:.16s;
+  }
+  .rec .del:hover{border-color:var(--red);color:#fff;background:rgba(120,30,30,.4);}
+
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);
+    background:linear-gradient(180deg,#2b2411,#171208);
+    border:1px solid var(--gold);color:var(--gold-l);
+    padding:12px 24px;border-radius:2px;font-size:13.5px;letter-spacing:1.5px;
+    box-shadow:0 8px 34px rgba(0,0,0,.7), 0 0 22px rgba(201,162,39,.22);
+    opacity:0;pointer-events:none;transition:.28s;z-index:999;max-width:88vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .toast.err{border-color:var(--red);color:var(--red-l);box-shadow:0 8px 34px rgba(0,0,0,.7), 0 0 22px rgba(168,50,50,.3);}
+
+  .mode-note{font-size:12px;color:#7d776a;letter-spacing:.5px;line-height:1.7;}
+  .mode-note b{color:var(--gold-l);font-weight:600;}
+
+  @media (max-width:560px){
+    .app{padding:16px 11px 60px;}
+    .app-header h1{font-size:18px;letter-spacing:2px;}
+    .crest{width:44px;height:44px;font-size:20px;}
+    .card{padding:15px 14px 16px;}
+    .tab{font-size:12.5px;padding:10px 6px;letter-spacing:.5px;}
+    .result .name{font-size:14.5px;}
+    .stat .value{font-size:20px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="app-header">
+    <div class="crest">⚜</div>
+    <div>
+      <h1>监管者预测仪</h1>
+      <p class="sub">IDENTITY V · PERSONAL DATA PREDICTOR</p>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="predict">监管预测</button>
+    <button class="tab" data-tab="record">对局录入</button>
+    <button class="tab" data-tab="history">历史与管理</button>
+  </nav>
+
+  <!-- ============ 标签页 1：监管预测 ============ -->
+  <section class="panel active" id="panel-predict">
+
+    <div class="card">
+      <h2 class="card-title"><span class="num">Ⅰ</span> 对局条件</h2>
+
+      <div class="field">
+        <label>段位</label>
+        <div class="chips" id="pred-ranks"></div>
+      </div>
+
+      <div class="field">
+        <label>地图</label>
+        <div class="chips" id="pred-maps"></div>
+      </div>
+
+      <div class="field">
+        <label>求生者 Ban 位 <span class="hint" id="pred-ban-hint"></span></label>
+        <div class="picker" id="pred-ban-picker">
+          <div class="picker-selected"></div>
+          <input class="picker-search" type="text" placeholder="输入关键字搜索求生者，例如「斗牛」「心兽」…">
+          <div class="picker-options"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title"><span class="num">Ⅱ</span> 数据状态</h2>
+      <div class="mode-note" id="data-note"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title"><span class="num">Ⅲ</span> 预测结果</h2>
+      <div id="predict-results"></div>
+    </div>
+
+  </section>
+
+  <!-- ============ 标签页 2：对局录入 ============ -->
+  <section class="panel" id="panel-record">
+
+    <div class="card">
+      <h2 class="card-title"><span class="num">Ⅰ</span> 录入本局信息</h2>
+
+      <div class="field">
+        <label>段位 <span class="hint">必填</span></label>
+        <div class="chips" id="rec-ranks"></div>
+      </div>
+
+      <div class="field">
+        <label>地图 <span class="hint">必填</span></label>
+        <div class="chips" id="rec-maps"></div>
+      </div>
+
+      <div class="field">
+        <label>求生者 Ban 位 <span class="hint" id="rec-ban-hint"></span></label>
+        <div class="picker" id="rec-ban-picker">
+          <div class="picker-selected"></div>
+          <input class="picker-search" type="text" placeholder="搜索并点选被 Ban 的求生者…">
+          <div class="picker-options"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>实际遇到的监管者 <span class="hint">必填</span></label>
+        <div class="picker" id="rec-hunter-picker">
+          <div class="picker-selected"></div>
+          <input class="picker-search" type="text" placeholder="搜索监管者名称…">
+          <div class="picker-options"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>备注 <span class="hint">选填</span></label>
+        <input class="picker-search" type="text" id="rec-note" placeholder="例如：绝活哥 / 红蝶秒 Ban 先知 / 开局就找到了…">
+      </div>
+
+      <button class="btn primary" id="btn-save">保 存 记 录</button>
+    </div>
+
+  </section>
+
+  <!-- ============ 标签页 3：历史与管理 ============ -->
+  <section class="panel" id="panel-history">
+
+    <div class="card">
+      <h2 class="card-title"><span class="num">Ⅰ</span> 数据统计概览</h2>
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="label">总录入场次</div>
+          <div class="value" id="stat-total">0</div>
+          <div class="sub">已保存至本地浏览器</div>
+        </div>
+        <div class="stat">
+          <div class="label">最常遇到 · Top3</div>
+          <div class="value" id="stat-hunter-1">—</div>
+          <div class="sub" id="stat-hunters"></div>
+        </div>
+        <div class="stat">
+          <div class="label">最常被 Ban · Top3</div>
+          <div class="value" id="stat-ban-1">—</div>
+          <div class="sub" id="stat-bans"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title"><span class="num">Ⅱ</span> 历史记录</h2>
+
+      <div class="filter-row">
+        <select id="filter-map"><option value="">全部地图</option></select>
+        <select id="filter-hunter"><option value="">全部监管者</option></select>
+      </div>
+
+      <div id="history-list"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title"><span class="num">Ⅲ</span> 数据管理</h2>
+      <div class="btn-row">
+        <button class="btn" id="btn-export">导出 JSON 备份</button>
+        <button class="btn" id="btn-import">导入 JSON 文件</button>
+        <button class="btn danger" id="btn-clear">清空所有数据</button>
+      </div>
+      <input type="file" id="file-input" accept=".json,application/json" style="display:none">
+      <div class="mode-note" style="margin-top:14px;">
+        数据保存在浏览器 <b>localStorage</b> 中，不会上传到任何服务器。更换设备、更换网址或清理浏览器缓存前请先导出备份。
+      </div>
+    </div>
+
+  </section>
+
+</div>
+
+<script>
+/* =====================================================================
+   一、基础数据
+   ===================================================================== */
+
+/* ---------- 54 名求生者 ---------- */
+const SURVIVORS = [
+  "幸运儿","医生","律师","慈善家","园丁","魔术师","冒险家","佣兵","祭司","空军",
+  "机械师","前锋","盲女","调香师","牛仔","舞女","先知","入殓师","勘探员","咒术师",
+  "野人","杂技演员","大副","调酒师","邮差","守墓人","囚徒","昆虫学者","画家","击球手",
+  "玩具商","病患","心理学家","小说家","小女孩","哭泣小丑","教授","古董商","作曲家","记者",
+  "飞行家","啦啦队员","木偶师","火灾调查员","法罗女士","骑士","气象学家","弓箭手","逃脱大师","幻灯师",
+  "斗牛士","默剧艺人","神童","出版编辑"
+];
+
+/* ---------- 36 名监管者 ---------- */
+const HUNTERS = [
+  "厂长","小丑","鹿头","杰克","蜘蛛","红蝶","黄衣之主","宿伞之魂","摄影师","疯眼",
+  "梦之女巫","爱哭鬼","孽蜥","红夫人","26号守卫","使徒","小提琴家","雕刻家","博士","破轮",
+  "渔女","蜡像师","噩梦","记录员","隐士","守夜人","歌剧演员","愚人金","时空之影","跛脚羊",
+  "喧嚣","杂货商","台球手","女王蜂","牙医","心兽"
+];
+
+/* ---------- 9 张排位地图 ---------- */
+const MAPS = [
+  "军工厂","红教堂","圣心医院","湖景村","月亮河公园","里奥的回忆","永眠镇","唐人街","不归林"
+];
+
+/* ---------- 6 个段位 ---------- */
+const RANKS = ["三阶","四阶","五阶","六阶","七阶","巅峰七阶"];
+
+/* 段位对应的 Ban 位上限：三阶/四阶 2 个，五阶及以上 3 个 */
+function banLimitFor(rank){
+  if(rank === "三阶" || rank === "四阶") return 2;
+  return 3;
+}
+
+/* =====================================================================
+   二、本地存储
+   ===================================================================== */
+
+const STORAGE_KEY = "idv_hunter_predictor_records_v1";
+let records = [];
+
+function loadRecords(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw){ records = []; return; }
+    const arr = JSON.parse(raw);
+    records = Array.isArray(arr) ? arr.filter(function(r){
+      return r && r.hunter && HUNTERS.indexOf(r.hunter) >= 0;
+    }) : [];
+  }catch(e){
+    records = [];
+  }
+}
+function saveRecords(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  }catch(e){
+    toast("本地存储写入失败，可能是空间已满", "err");
+  }
+}
+
+/* =====================================================================
+   三、工具函数
+   ===================================================================== */
+
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+  });
+}
+
+let toastTimer = null;
+function toast(msg, type){
+  const old = document.querySelector(".toast");
+  if(old) old.remove();
+  const t = document.createElement("div");
+  t.className = "toast" + (type === "err" ? " err" : "");
+  t.textContent = msg;
+  document.body.appendChild(t);
+  requestAnimationFrame(function(){ t.classList.add("show"); });
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){
+    t.classList.remove("show");
+    setTimeout(function(){ if(t.parentNode) t.remove(); }, 320);
+  }, 2300);
+}
+
+function uid(){
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function fmtDate(ts){
+  try{
+    const d = new Date(ts);
+    const p = function(n){ return n < 10 ? "0" + n : "" + n; };
+    return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate()) +
+           " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }catch(e){ return ""; }
+}
+
+/* =====================================================================
+   四、通用选择器组件
+   ===================================================================== */
+
+function createPicker(rootId, items, opts){
+  opts = opts || {};
+  const root     = document.getElementById(rootId);
+  const selBox   = root.querySelector(".picker-selected");
+  const searchEl = root.querySelector(".picker-search");
+  const optBox   = root.querySelector(".picker-options");
+
+  const st = {
+    selected: [],
+    max: opts.max || 3,
+    multi: opts.multi !== false
+  };
+
+  const onChange = opts.onChange || function(){};
+  const placeholder = opts.placeholder || "尚未选择";
+
+  function renderSelected(){
+    selBox.innerHTML = "";
+    if(!st.selected.length){
+      const p = document.createElement("span");
+      p.className = "placeholder";
+      p.textContent = placeholder;
+      selBox.appendChild(p);
+      return;
+    }
+    st.selected.forEach(function(name){
+      const c = document.createElement("span");
+      c.className = "sel-chip";
+      const txt = document.createElement("span");
+      txt.textContent = name;
+      const x = document.createElement("span");
+      x.className = "x";
+      x.textContent = "×";
+      x.addEventListener("click", function(){ remove(name); });
+      c.appendChild(txt);
+      c.appendChild(x);
+      selBox.appendChild(c);
+    });
+  }
+
+  function renderOptions(){
+    const q = (searchEl.value || "").trim().toLowerCase();
+    optBox.innerHTML = "";
+    const list = items.filter(function(n){
+      if(!q) return true;
+      return n.toLowerCase().indexOf(q) >= 0 || n.indexOf(q) >= 0;
+    });
+    if(!list.length){
+      const d = document.createElement("div");
+      d.className = "empty-tip";
+      d.textContent = "没有匹配的角色";
+      optBox.appendChild(d);
+      return;
+    }
+    list.forEach(function(name){
+      const b = document.createElement("div");
+      b.className = "opt" + (st.selected.indexOf(name) >= 0 ? " sel" : "");
+      b.textContent = name;
+      b.addEventListener("click", function(){ toggle(name); });
+      optBox.appendChild(b);
+    });
+  }
+
+  function fire(){
+    renderSelected();
+    renderOptions();
+    onChange(st.selected.slice());
+  }
+
+  function toggle(name){
+    const i = st.selected.indexOf(name);
+    if(i >= 0){
+      st.selected.splice(i, 1);
+    }else{
+      if(!st.multi){
+        st.selected = [name];
+      }else{
+        if(st.selected.length >= st.max){
+          st.selected.shift();
+        }
+        st.selected.push(name);
+      }
+    }
+    fire();
+  }
+
+  function remove(name){
+    const i = st.selected.indexOf(name);
+    if(i >= 0){
+      st.selected.splice(i, 1);
+      fire();
+    }
+  }
+
+  searchEl.addEventListener("input", renderOptions);
+
+  renderSelected();
+  renderOptions();
+
+  return {
+    getSelected: function(){ return st.selected.slice(); },
+    setMax: function(m){
+      st.max = m;
+      if(st.selected.length > m) st.selected = st.selected.slice(0, m);
+      renderSelected();
+      renderOptions();
+    },
+    clear: function(){
+      st.selected = [];
+      renderSelected();
+      renderOptions();
+    }
+  };
+}
+
+/* =====================================================================
+   五、状态
+   ===================================================================== */
+
+const state = {
+  predRank: null,        /* null = 全部段位 */
+  predMap: null,         /* null = 不限地图 */
+  recRank: null,
+  recMap: null
+};
+
+/* =====================================================================
+   六、预测核心（100% 基于你录入的对局）
+   ===================================================================== */
+
+/*
+   相似度权重设计：
+     - 地图完全一致 ×1.0，否则 ×0.3
+     - 段位完全一致 ×1.0，相差一档 ×0.6，相差两档及以上 ×0.25
+     - 每有 1 个相同的 Ban 位，额外 ×1.2
+   把每条记录的相似度分数加总到对应监管者身上，再归一化得到概率。
+*/
+function computePrediction(rank, map, bans){
+  const score    = {};   /* 加权得分 */
+  const matched  = {};   /* 相似度 >= 0.35 的场次 */
+  const rawCount = {};   /* 原始出现场次（不过滤条件） */
+  const mapHit   = {};   /* 同地图场次 */
+  const banHit   = {};   /* 有相同 Ban 位的场次 */
+
+  let W = 0;
+
+  records.forEach(function(r){
+    let sim = 1;
+
+    /* 地图相似度 */
+    if(map){
+      sim *= (r.map === map) ? 1 : 0.3;
+    }
+
+    /* 段位相似度 */
+    if(rank){
+      const ri = RANKS.indexOf(r.rank);
+      const qi = RANKS.indexOf(rank);
+      if(ri >= 0 && qi >= 0){
+        const d = Math.abs(ri - qi);
+        sim *= (d === 0) ? 1 : (d === 1 ? 0.6 : 0.25);
+      }
+    }
+
+    /* Ban 位重叠 */
+    const rb = Array.isArray(r.bans) ? r.bans : [];
+    let ov = 0;
+    for(let i = 0; i < rb.length; i++){
+      if(bans.indexOf(rb[i]) >= 0) ov++;
+    }
+    sim *= (1 + 0.2 * ov);
+
+    const h = r.hunter;
+
+    W += sim;
+    score[h]    = (score[h] || 0) + sim;
+    rawCount[h] = (rawCount[h] || 0) + 1;
+    if(sim >= 0.35) matched[h] = (matched[h] || 0) + 1;
+    if(map && r.map === map) mapHit[h] = (mapHit[h] || 0) + 1;
+    if(ov > 0) banHit[h] = (banHit[h] || 0) + 1;
+  });
+
+  const list = Object.keys(score).map(function(h){
+    return {
+      h: h,
+      s: score[h],
+      p: W > 0 ? score[h] / W : 0,
+      matched: matched[h] || 0,
+      raw: rawCount[h] || 0,
+      mapHit: mapHit[h] || 0,
+      banHit: banHit[h] || 0
+    };
+  }).sort(function(a, b){ return b.s - a.s; });
+
+  return { list: list, W: W };
+}
+
+/* 推荐理由：只陈述你的数据 */
+function buildReason(item, ctx, totalW){
+  const parts = [];
+  parts.push("你的记录中命中 " + item.matched + " 场");
+  if(item.mapHit > 0) parts.push("同地图 " + item.mapHit + " 场");
+  if(item.banHit > 0) parts.push("相同 Ban 位 " + item.banHit + " 场");
+  if(totalW > 0){
+    parts.push("加权占比 " + (item.s / totalW * 100).toFixed(1) + "%");
+  }
+  return parts.join(" ｜ ");
+}
+
+/* --- 执行预测并渲染 --- */
+function runPrediction(){
+  const rank = state.predRank;
+  const map  = state.predMap;
+  const bans = predBanPicker.getSelected();
+  const box  = document.getElementById("predict-results");
+  const noteEl = document.getElementById("data-note");
+
+  /* --- 没有任何数据 --- */
+  if(!records.length){
+    noteEl.innerHTML = "当前<b>没有任何对局记录</b>。请先到「对局录入」页保存对局，预测将完全基于你录入的数据。";
+    box.innerHTML = '<div class="empty-box">暂无数据 · 无法预测</div>';
+    return;
+  }
+
+  const res = computePrediction(rank, map, bans);
+  const list = res.list;
+
+  /* --- 数据状态说明 --- */
+  const avgSim = res.W / records.length;
+  let noteHtml =
+    "基于你录入的 <b>" + records.length + "</b> 条对局记录进行加权统计；" +
+    "当前条件下<b>有效权重 " + res.W.toFixed(1) + "</b>（平均相似度 " + (avgSim * 100).toFixed(0) + "%）。";
+  if(records.length < 5){
+    noteHtml += '<br><span style="color:#c98a8a">记录少于 5 条，结论波动会很大，建议多录入几局。</span>';
+  }
+  if(avgSim < 0.4){
+    noteHtml += '<br><span style="color:#c98a8a">当前条件的相似度偏低（地图/段位/Ban 位与历史记录差异较大），预测置信度有限。</span>';
+  }
+  noteEl.innerHTML = noteHtml;
+
+  /* --- 渲染前 5 --- */
+  let html = "";
+
+  if(!list.length){
+    html += '<div class="empty-box">没有可用的预测结果</div>';
+    box.innerHTML = html;
+    return;
+  }
+
+  const top = list.slice(0, 5);
+  const maxP = top[0].p || 1;
+
+  top.forEach(function(item, idx){
+    const pct = (item.p * 100).toFixed(1);
+    const barW = Math.max(2, (item.p / maxP) * 100);
+    const reason = buildReason(item, { map: map, rank: rank, bans: bans }, res.W);
+
+    html +=
+      '<div class="result' + (idx === 0 ? " top1" : "") + '">' +
+        '<div class="rk">' + (idx + 1) + '</div>' +
+        '<div class="body">' +
+          '<div class="line1">' +
+            '<span class="name">' + esc(item.h) + '</span>' +
+            '<span class="pct">' + pct + '%</span>' +
+          '</div>' +
+          '<div class="bar"><i style="width:' + barW.toFixed(1) + '%"></i></div>' +
+          '<div class="meta">' +
+            '<span class="reason">' + esc(reason) + '</span>' +
+            '<span class="sample">匹配样本 ' + item.matched + ' 场</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  });
+
+  if(list.length < 5){
+    html += '<div class="mode-note" style="margin-top:10px;">' +
+      '你的记录中只出现过 ' + list.length + ' 种监管者，已全部列出。' +
+      '</div>';
+  }
+
+  box.innerHTML = html;
+}
+
+/* =====================================================================
+   七、Chip 渲染
+   ===================================================================== */
+
+function renderChipGroup(container, items, current, onPick, allLabel){
+  container.innerHTML = "";
+
+  if(allLabel){
+    const b = document.createElement("button");
+    b.className = "chip" + (current === null ? " active" : "");
+    b.textContent = allLabel;
+    b.addEventListener("click", function(){ onPick(null); });
+    container.appendChild(b);
+  }
+
+  items.forEach(function(it){
+    const b = document.createElement("button");
+    b.className = "chip" + (current === it ? " active" : "");
+    b.textContent = it;
+    b.addEventListener("click", function(){ onPick(it); });
+    container.appendChild(b);
+  });
+}
+
+/* =====================================================================
+   八、标签页
+   ===================================================================== */
+
+function initTabs(){
+  const tabs = document.querySelectorAll("#tabs .tab");
+  tabs.forEach(function(t){
+    t.addEventListener("click", function(){
+      tabs.forEach(function(x){ x.classList.remove("active"); });
+      document.querySelectorAll(".panel").forEach(function(p){ p.classList.remove("active"); });
+      t.classList.add("active");
+      const panel = document.getElementById("panel-" + t.dataset.tab);
+      if(panel) panel.classList.add("active");
+      if(t.dataset.tab === "history") renderHistory();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+}
+
+/* =====================================================================
+   九、预测页初始化
+   ===================================================================== */
+
+let predBanPicker = null;
+let recBanPicker = null;
+let recHunterPicker = null;
+
+function paintPredRanks(){
+  renderChipGroup(
+    document.getElementById("pred-ranks"),
+    RANKS,
+    state.predRank,
+    function(v){
+      state.predRank = v;
+      paintPredRanks();
+      updatePredBanLimit();
+      runPrediction();
+    },
+    "全部段位"
+  );
+}
+
+function paintPredMaps(){
+  renderChipGroup(
+    document.getElementById("pred-maps"),
+    MAPS,
+    state.predMap,
+    function(v){
+      state.predMap = v;
+      paintPredMaps();
+      runPrediction();
+    },
+    "不限地图"
+  );
+}
+
+function updatePredBanLimit(){
+  const lim = banLimitFor(state.predRank);
+  predBanPicker.setMax(lim);
+  document.getElementById("pred-ban-hint").textContent =
+    "最多 " + lim + " 个 · " + (state.predRank ? state.predRank : "全部段位");
+}
+
+function initPredictPanel(){
+  paintPredRanks();
+  paintPredMaps();
+
+  predBanPicker = createPicker("pred-ban-picker", SURVIVORS, {
+    multi: true,
+    max: 3,
+    placeholder: "尚未选择被 Ban 的求生者",
+    onChange: function(){ runPrediction(); }
+  });
+
+  updatePredBanLimit();
+  runPrediction();
+}
+
+/* =====================================================================
+   十、录入页初始化
+   ===================================================================== */
+
+function paintRecRanks(){
+  renderChipGroup(
+    document.getElementById("rec-ranks"),
+    RANKS,
+    state.recRank,
+    function(v){
+      state.recRank = v;
+      paintRecRanks();
+      updateRecBanLimit();
+    },
+    null
+  );
+}
+
+function paintRecMaps(){
+  renderChipGroup(
+    document.getElementById("rec-maps"),
+    MAPS,
+    state.recMap,
+    function(v){
+      state.recMap = v;
+      paintRecMaps();
+    },
+    null
+  );
+}
+
+function updateRecBanLimit(){
+  const lim = banLimitFor(state.recRank);
+  recBanPicker.setMax(lim);
+  document.getElementById("rec-ban-hint").textContent =
+    "最多 " + lim + " 个 · " + (state.recRank ? state.recRank : "未选择段位（默认 3 个）");
+}
+
+function initRecordPanel(){
+  paintRecRanks();
+  paintRecMaps();
+
+  recBanPicker = createPicker("rec-ban-picker", SURVIVORS, {
+    multi: true,
+    max: 3,
+    placeholder: "尚未选择被 Ban 的求生者"
+  });
+
+  recHunterPicker = createPicker("rec-hunter-picker", HUNTERS, {
+    multi: false,
+    max: 1,
+    placeholder: "尚未选择监管者"
+  });
+
+  updateRecBanLimit();
+
+  document.getElementById("btn-save").addEventListener("click", saveRecord);
+}
+
+function saveRecord(){
+  if(!state.recRank){
+    toast("请先选择段位", "err");
+    return;
+  }
+  if(!state.recMap){
+    toast("请先选择地图", "err");
+    return;
+  }
+  const hunters = recHunterPicker.getSelected();
+  if(!hunters.length){
+    toast("请选择实际遇到的监管者", "err");
+    return;
+  }
+
+  const rec = {
+    id: uid(),
+    rank: state.recRank,
+    map: state.recMap,
+    bans: recBanPicker.getSelected(),
+    hunter: hunters[0],
+    note: (document.getElementById("rec-note").value || "").trim(),
+    ts: Date.now()
+  };
+
+  records.unshift(rec);
+  saveRecords();
+
+  recBanPicker.clear();
+  recHunterPicker.clear();
+  document.getElementById("rec-note").value = "";
+
+  toast("已保存：" + rec.map + " · " + rec.hunter + "（第 " + records.length + " 条）");
+  runPrediction();
+}
+
+/* =====================================================================
+   十一、历史页
+   ===================================================================== */
+
+function renderHistory(){
+  document.getElementById("stat-total").textContent = records.length;
+
+  const hunterCount = {};
+  const banCount = {};
+
+  records.forEach(function(r){
+    if(r.hunter) hunterCount[r.hunter] = (hunterCount[r.hunter] || 0) + 1;
+    (r.bans || []).forEach(function(b){
+      banCount[b] = (banCount[b] || 0) + 1;
+    });
+  });
+
+  const hunterTop = Object.keys(hunterCount)
+    .map(function(k){ return { k: k, v: hunterCount[k] }; })
+    .sort(function(a, b){ return b.v - a.v; });
+
+  const banTop = Object.keys(banCount)
+    .map(function(k){ return { k: k, v: banCount[k] }; })
+    .sort(function(a, b){ return b.v - a.v; });
+
+  document.getElementById("stat-hunter-1").textContent =
+    hunterTop.length ? hunterTop[0].k : "—";
+  document.getElementById("stat-hunters").innerHTML = hunterTop.length
+    ? hunterTop.slice(0, 3).map(function(x, i){
+        return "<div>" + (i + 1) + ". " + esc(x.k) + " · " + x.v + " 场</div>";
+      }).join("")
+    : "<div>暂无数据</div>";
+
+  document.getElementById("stat-ban-1").textContent =
+    banTop.length ? banTop[0].k : "—";
+  document.getElementById("stat-bans").innerHTML = banTop.length
+    ? banTop.slice(0, 3).map(function(x, i){
+        return "<div>" + (i + 1) + ". " + esc(x.k) + " · " + x.v + " 次</div>";
+      }).join("")
+    : "<div>暂无数据</div>";
+
+  /* 筛选下拉（保留当前选择） */
+  const fMap = document.getElementById("filter-map");
+  const fHunter = document.getElementById("filter-hunter");
+  const curMap = fMap.value;
+  const curHunter = fHunter.value;
+
+  fMap.innerHTML = '<option value="">全部地图</option>' +
+    MAPS.map(function(m){
+      return '<option value="' + esc(m) + '"' + (m === curMap ? " selected" : "") + ">" + esc(m) + "</option>";
+    }).join("");
+
+  fHunter.innerHTML = '<option value="">全部监管者</option>' +
+    HUNTERS.map(function(h){
+      return '<option value="' + esc(h) + '"' + (h === curHunter ? " selected" : "") + ">" + esc(h) + "</option>";
+    }).join("");
+
+  /* 列表 */
+  const listEl = document.getElementById("history-list");
+  const filterMap = fMap.value;
+  const filterHunter = fHunter.value;
+
+  const list = records.filter(function(r){
+    if(filterMap && r.map !== filterMap) return false;
+    if(filterHunter && r.hunter !== filterHunter) return false;
+    return true;
+  });
+
+  if(!list.length){
+    listEl.innerHTML = '<div class="empty-box">' +
+      (records.length ? "当前筛选条件下没有记录" : "还没有任何对局记录，去「对局录入」添加第一条吧") +
+      "</div>";
+  }else{
+    let html = "";
+    list.forEach(function(r){
+      const bans = Array.isArray(r.bans) ? r.bans : [];
+      html +=
+        '<div class="rec">' +
+          '<div class="main">' +
+            '<div class="r1">' +
+              '<span class="hunter-name">' + esc(r.hunter) + '</span>' +
+              '<span class="tagline">' + esc(r.rank || "?") + ' · ' + esc(r.map || "?") + ' · ' + esc(fmtDate(r.ts)) + '</span>' +
+            '</div>' +
+            '<div class="r2">' +
+              '<span class="ban-label">Ban：</span>' +
+              (bans.length ? esc(bans.join("、")) : '<span style="opacity:.5">无</span>') +
+              (r.note ? ' &nbsp;·&nbsp; <span class="note">' + esc(r.note) + '</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<button class="del" data-id="' + esc(r.id) + '">删除</button>' +
+        '</div>';
+    });
+    listEl.innerHTML = html;
+  }
+
+  listEl.querySelectorAll(".del").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      const id = btn.dataset.id;
+      const idx = records.findIndex(function(r){ return r.id === id; });
+      if(idx < 0) return;
+      const target = records[idx];
+      if(confirm("确定删除这条记录吗？\n" + target.map + " · " + target.hunter)){
+        records.splice(idx, 1);
+        saveRecords();
+        renderHistory();
+        runPrediction();
+        toast("已删除该条记录");
+      }
+    });
+  });
+
+  if(!fMap.dataset.bound){
+    fMap.dataset.bound = "1";
+    fMap.addEventListener("change", renderHistory);
+    fHunter.addEventListener("change", renderHistory);
+  }
+}
+
+/* =====================================================================
+   十二、数据导入 / 导出 / 清空
+   ===================================================================== */
+
+function initDataManage(){
+  document.getElementById("btn-export").addEventListener("click", function(){
+    if(!records.length){
+      toast("暂无可导出的记录", "err");
+      return;
+    }
+    const payload = {
+      app: "idv-hunter-predictor",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      count: records.length,
+      records: records
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const d = new Date();
+    const pad = function(n){ return n < 10 ? "0" + n : "" + n; };
+    a.href = url;
+    a.download = "idv_records_" + d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) +
+                 "_" + pad(d.getHours()) + pad(d.getMinutes()) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    toast("已导出 " + records.length + " 条记录");
+  });
+
+  const fileInput = document.getElementById("file-input");
+  document.getElementById("btn-import").addEventListener("click", function(){
+    fileInput.value = "";
+    fileInput.click();
+  });
+
+  fileInput.addEventListener("change", function(e){
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      try{
+        const json = JSON.parse(ev.target.result);
+        let arr = null;
+        if(Array.isArray(json)) arr = json;
+        else if(json && Array.isArray(json.records)) arr = json.records;
+        if(!arr) throw new Error("format");
+
+        const valid = arr.filter(function(r){
+          return r && typeof r === "object" && r.hunter && HUNTERS.indexOf(r.hunter) >= 0;
+        }).map(function(r){
+          return {
+            id: r.id || uid(),
+            rank: RANKS.indexOf(r.rank) >= 0 ? r.rank : "五阶",
+            map: MAPS.indexOf(r.map) >= 0 ? r.map : "军工厂",
+            bans: Array.isArray(r.bans) ? r.bans.filter(function(b){ return SURVIVORS.indexOf(b) >= 0; }) : [],
+            hunter: r.hunter,
+            note: typeof r.note === "string" ? r.note : "",
+            ts: typeof r.ts === "number" ? r.ts : Date.now()
+          };
+        });
+
+        if(!valid.length){
+          toast("文件中没有可导入的有效记录", "err");
+          return;
+        }
+
+        const existingIds = {};
+        records.forEach(function(r){ existingIds[r.id] = true; });
+
+        let added = 0;
+        valid.forEach(function(r){
+          if(!existingIds[r.id]){
+            records.push(r);
+            existingIds[r.id] = true;
+            added++;
+          }
+        });
+
+        records.sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
+        saveRecords();
+        renderHistory();
+        runPrediction();
+        toast("导入完成：新增 " + added + " 条，跳过重复 " + (valid.length - added) + " 条");
+      }catch(err){
+        toast("导入失败：文件格式不正确", "err");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("btn-clear").addEventListener("click", function(){
+    if(!records.length){
+      toast("当前没有任何数据", "err");
+      return;
+    }
+    if(!confirm("确定要清空全部 " + records.length + " 条对局记录吗？此操作不可撤销。")) return;
+    if(!confirm("再次确认：所有历史数据将被永久删除，建议先导出备份。是否继续？")) return;
+    records = [];
+    saveRecords();
+    renderHistory();
+    runPrediction();
+    toast("已清空所有数据");
+  });
+}
+
+/* =====================================================================
+   十三、启动
+   ===================================================================== */
+
+(function boot(){
+  loadRecords();
+  initTabs();
+  initPredictPanel();
+  initRecordPanel();
+  initDataManage();
+  renderHistory();
+})();
+</script>
+</body>
+</html>
